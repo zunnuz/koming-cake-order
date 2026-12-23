@@ -90,6 +90,15 @@ function timeSlots(dateStr) {
   return slots;
 }
 
+// 숫자만 남겨 010-1111-1111 형태로 (10자리면 011-111-1111)
+function formatPhone(v) {
+  const d = v.replace(/\D/g, '').slice(0, 11);
+  if (d.length < 4) return d;
+  if (d.length < 8) return `${d.slice(0, 3)}-${d.slice(3)}`;
+  const mid = d.length === 10 ? 6 : 7;
+  return `${d.slice(0, 3)}-${d.slice(3, mid)}-${d.slice(mid)}`;
+}
+
 const reviewAllowed = (o) => !(CONFIG.cakes[o.cake] || {}).noReview;
 
 function buildOrderText(o) {
@@ -119,7 +128,7 @@ function buildOrderText(o) {
   ].filter(Boolean).join('\n');
 }
 
-if (typeof module !== 'undefined') module.exports = { CONFIG, letterInfo, estimate, pickupError, timeSlots, reviewAllowed, buildOrderText };
+if (typeof module !== 'undefined') module.exports = { CONFIG, formatPhone, letterInfo, estimate, pickupError, timeSlots, reviewAllowed, buildOrderText };
 
 // ===== 화면 =====
 if (typeof document !== 'undefined') {
@@ -158,6 +167,7 @@ if (typeof document !== 'undefined') {
   const chips = (name, items, checked) => items.map(([value, label], i) => `<label><input type="radio" name="${name}" value="${value}"${i ? '' : ' required'}${value === checked ? ' checked' : ''}><span>${label}</span></label>`).join('');
   $('flavor').innerHTML = chips('flavor', Object.keys(CONFIG.flavors).map((k) => [k, k]), Object.keys(CONFIG.flavors)[0]);
   const min = new Date(); min.setDate(min.getDate() + CONFIG.minDaysAhead);
+  $('date').max = '9999-12-31'; // 연도 4자리까지만 입력되게
   $('date').min = `${min.getFullYear()}-${String(min.getMonth() + 1).padStart(2, '0')}-${String(min.getDate()).padStart(2, '0')}`;
   $('igLink').href = CONFIG.instagramUrl;
   $('openChat').href = CONFIG.chatUrl;
@@ -237,6 +247,7 @@ if (typeof document !== 'undefined') {
     }
     update();
   });
+  $('phone').addEventListener('input', (e) => { e.target.value = formatPhone(e.target.value); });
   f.addEventListener('input', update);
 
   let orderText = '';

@@ -44,3 +44,12 @@ console.log(text + '\n\nall tests passed');
 assert.match(A.buildOrderText({ cake: 'whole', size: '1호(약 15cm)', flavor: '기본 바닐라', design: 'W01', date: '2026-12-29',
   letter: 'LOVE', letterPos: '기타', letterPosEtc: '케이크 옆면' }), /"LOVE" \/ 기타: 케이크 옆면/);
 console.log('lettering etc ok');
+
+// 휴대폰 번호 자동 하이픈
+assert.strictEqual(A.formatPhone('01011111111'), '010-1111-1111');
+assert.strictEqual(A.formatPhone('010-1111-1111'), '010-1111-1111');
+assert.strictEqual(A.formatPhone('010 1111 11112222'), '010-1111-1111');
+assert.strictEqual(A.formatPhone('0111234567'), '011-123-4567');
+assert.strictEqual(A.formatPhone('0101'), '010-1');
+assert.strictEqual(A.formatPhone('01'), '01');
+console.log('phone ok');
