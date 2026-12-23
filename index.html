@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>코밍 케이크 주문서</title>
+<style>
+  :root { --pink: #e7849b; --bg: #fdf8f5; --line: #eee2dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); font: 15px/1.5 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #333; }
+  header, form { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 28px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; margin: 14px 0; }
+  label { display: block; margin: 10px 0 4px; font-weight: 600; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { font-weight: 600; margin: 10px 0 6px; padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { margin: 0; font-weight: 400; position: relative; }
+  .chips input { position: absolute; opacity: 0; inset: 0; }
+  .chips span { display: block; padding: 9px 14px; border: 1px solid #ddd; border-radius: 999px; background: #fff; cursor: pointer; }
+  .chips input:checked + span { border-color: var(--pink); background: #fdeef1; color: #b8405c; font-weight: 700; }
+  .chips input:focus-visible + span { outline: 2px solid #333; }
+  .chips input:disabled + span { opacity: .4; cursor: default; }
+  input:not([type=checkbox]):not([type=radio]), textarea { width: 100%; padding: 11px; border: 1px solid #ddd; border-radius: 10px; font: inherit; background: #fff; margin-top: 4px; }
+  input:focus, textarea:focus { outline: 2px solid var(--pink); }
+  .check { font-weight: 400; display: flex; gap: 8px; align-items: center; }
+  .note { color: #888; font-size: 13px; margin: -6px 0 10px; }
+  .warn, .err { color: #d0384f; font-size: 13px; }
+  small { display: block; color: #888; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .card { margin: 0; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; cursor: pointer; font-weight: 400; font-size: 13px; text-align: center; background: #fff; }
+  .card input { position: absolute; opacity: 0; }
+  .card img, .card .my { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .card .my { display: grid; place-items: center; font-size: 36px; background: #f5f0ee; }
+  .card span { display: block; padding: 6px; }
+  .card:has(input:checked) { border-color: var(--pink); box-shadow: 0 0 0 2px var(--pink); }
+  .card:has(input:focus-visible) { outline: 3px solid #333; }
+  details { background: #faf5f2; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  details ul { padding-left: 18px; margin: 8px 0 0; }
+  .bar { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff; border-top: 1px solid var(--line); padding: 12px 16px; margin: 0 -16px; }
+  .bar strong { font-size: 19px; display: block; }
+  button, .btn { background: var(--pink); color: #fff; border: 0; border-radius: 10px; padding: 13px 16px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center; }
+  .btn.sub { background: #eee; color: #333; }
+  dialog { border: 0; border-radius: 14px; width: min(92vw, 480px); padding: 20px; }
+  dialog textarea { height: 260px; font-size: 13px; }
+  dialog::backdrop { background: #0006; }
+  .x { position: absolute; top: 8px; right: 8px; background: none; color: #666; font-size: 26px; padding: 4px 12px; }
+  #pick { position: fixed; }
+  #pick h2 { margin-top: 4px; padding-right: 36px; }
+  .card b { font-size: 14px; }
+  .photos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .photos figure { position: relative; margin: 0; width: 80px; }
+  .photos img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; display: block; }
+  .photos button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; padding: 0; border-radius: 50%; background: #333; font-size: 14px; line-height: 24px; }
+  .row { display: flex; gap: 8px; margin-top: 12px; } .row > * { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎂 코밍 케이크 주문서</h1>
+  <p class="note" style="margin:0">시안을 고르고 내용을 입력하면 주문서가 만들어져요. 카카오톡 채널 채팅방에 붙여넣어 보내 주세요.</p>
+</header>
+
+<form id="f" novalidate>
+  <section>
+    <h2>1. 케이크 선택</h2>
+    <div id="cakes" class="grid" role="radiogroup" aria-label="케이크 종류"></div>
+  </section>
+
+  <section id="designStep" hidden>
+    <h2>2. 시안 선택</h2>
+    <p class="note">원하는 시안이 없으면 마지막 '이 외 시안'을 눌러 주세요. ❌ 타업체 시안은 진행이 어려워요.</p>
+    <div id="designs" class="grid" role="radiogroup" aria-label="시안"></div>
+    <div id="photoList" class="photos" hidden></div>
+  </section>
+
+  <section>
+    <h2>3. 케이크 옵션</h2>
+    <fieldset id="sizeWrap"><legend>사이즈</legend><div class="chips" id="size"></div></fieldset>
+    <fieldset id="flavorWrap"><legend>시트 맛</legend><div class="chips" id="flavor"></div></fieldset>
+    <label id="heartWrap" class="check"><input type="checkbox" id="heart"> 하트 모양으로 변경 (+3,000)</label>
+    <label for="bg">바탕 색상</label><input id="bg" required placeholder="예) 연핑크, 아이보리">
+    <label class="check"><input type="checkbox" id="dark"> 진한 색상 (+2,000~ · 입이 물들 수 있어요)</label>
+  </section>
+
+  <section>
+    <h2>4. 레터링</h2>
+    <fieldset><legend>위치</legend><div class="chips">
+      <label><input type="radio" name="letterPos" value="케이크 윗면" checked><span>케이크 윗면</span></label>
+      <label><input type="radio" name="letterPos" value="하단 판 (추가요금)"><span>하단 판 (추가요금)</span></label>
+      <label><input type="radio" name="letterPos" value="기타"><span>기타 (직접 입력)</span></label>
+      <label><input type="radio" name="letterPos" value="레터링 없음"><span>레터링 없음</span></label>
+    </div></fieldset>
+    <input id="letterPosEtc" hidden aria-label="레터링 위치 직접 입력" placeholder="예) 케이크 옆면, 초 꽂는 판 위">
+    <div id="letterFields">
+      <label for="letter">문구</label><input id="letter" placeholder="예) 생일 축하해 ♥">
+      <small id="letterCount" aria-live="polite"></small>
+      <small>기본 영문 20자 / 한글 10자 (하트·특수문자 포함)</small>
+      <label for="letterColor">레터링 색상</label><input id="letterColor" placeholder="예) 화이트 (비우면 기본색)">
+    </div>
+  </section>
+
+  <section>
+    <h2>5. 픽업</h2>
+    <label for="date">날짜</label><input type="date" id="date" required>
+    <small id="dateErr" class="err" aria-live="polite"></small>
+    <small>일요일 휴무 · 월요일은 16시부터 · 예약된 시간에 정확히 방문해 주세요</small>
+    <fieldset><legend>시간</legend><div class="chips" id="time"><small>날짜를 먼저 선택해 주세요</small></div></fieldset>
+  </section>
+
+  <section>
+    <h2>6. 포장</h2>
+    <label class="check"><input type="checkbox" id="box"> 투명박스 + 리본포장 (+4,000~)</label>
+    <label class="check"><input type="checkbox" id="cooler"> 보냉백 + 아이스팩 (+3,000~)</label>
+  </section>
+
+  <section>
+    <h2>7. 주문자 정보</h2>
+    <label for="name">성함</label><input id="name" required autocomplete="name">
+    <label for="phone">핸드폰 번호</label>
+    <input id="phone" type="tel" required inputmode="numeric" pattern="01[0-9]-?[0-9]{3,4}-?[0-9]{4}" placeholder="010-0000-0000" autocomplete="tel">
+    <label>네이버 리뷰 참여 (디자인 초 제공)</label>
+    <label class="check"><input type="radio" name="review" id="reviewYes" value="참여" required> 참여할게요</label>
+    <label class="check"><input type="radio" name="review" id="reviewNo" value="미참여"> 참여 안 할게요</label>
+    <small id="reviewNote" hidden>미니 휘낭시에는 리뷰 이벤트 대상이 아니에요.</small>
+    <fieldset><legend>알게 된 경로</legend><div class="chips">
+      <label><input type="radio" name="source" value="인스타그램" required><span>인스타그램</span></label>
+      <label><input type="radio" name="source" value="네이버"><span>네이버</span></label>
+      <label><input type="radio" name="source" value="지인 추천"><span>지인 추천</span></label>
+      <label><input type="radio" name="source" value="재주문"><span>재주문</span></label>
+      <label><input type="radio" name="source" value="기타"><span>기타</span></label>
+    </div></fieldset>
+    <label for="memo">요청사항 (선택)</label>
+    <textarea id="memo" rows="3" placeholder="시안에서 꼭 넣고 싶은 요소, 하트·판 색상 등"></textarea>
+  </section>
+
+  <section>
+    <h2>8. 확인</h2>
+    <details>
+      <summary>주문 전 필독 · 생화케이크 주의사항 · 픽업/환불 규정</summary>
+      <ul>
+        <li>주문서 → 상담 → 최종 금액 안내 → 입금 순으로 확정돼요. 입금 순으로 확정되며 안내 후 1시간 내 미입금 시 자동 취소돼요.</li>
+        <li>취소 수수료 5,000원. 픽업 5일 전까지 전액 환불, 4일 전 50% 환불, 3일 전~당일은 환불 불가 (수수료 제외 금액 기준).</li>
+        <li>날짜·시간 변경은 최소 3일 전에 요청해야 하며, 전날은 변경할 수 없어요.</li>
+        <li>미픽업·연락 두절 시 폐기되며 환불되지 않아요. 퀵은 자동차 퀵만 가능하고 사전에 알려 주셔야 해요.</li>
+        <li>시안은 색감·분위기 참고용이에요. 꼭 필요한 요소는 요청사항에 적어 주세요.</li>
+        <li>생화는 먹을 수 없으니 드시기 전에 제거해 주세요. 자연 시듦은 환불 대상이 아니에요.</li>
+        <li>픽업 후 바로 냉장 보관하고 당일 드시는 걸 권해요. 픽업 후 파손은 책임지지 않아요.</li>
+      </ul>
+      <p><a href="https://pf.kakao.com/_xlFxhHn/111339621" target="_blank" rel="noopener">전체 안내 보기 ↗</a></p>
+    </details>
+    <label class="check"><input type="checkbox" id="agree" required> 필독 안내사항, 생화케이크 주의사항, 픽업/환불 규정을 확인했고 동의해요</label>
+  </section>
+
+  <div class="bar">
+    <div><small>예상 금액</small><strong id="total" aria-live="polite">0원</strong><small>최종 금액은 상담 후 확정</small></div>
+    <button type="submit">주문서 만들기</button>
+  </div>
+</form>
+
+<dialog id="pick" aria-labelledby="pickTitle">
+  <button type="button" id="pickClose" class="x" aria-label="닫기">×</button>
+  <h2 id="pickTitle">다른 시안으로 주문할게요</h2>
+  <p class="note">코밍 인스타그램에서 마음에 드는 시안을 캡처해서 올려 주세요. (최대 4장, 타업체 시안 ❌)</p>
+  <div class="row">
+    <a id="igLink" class="btn sub" target="_blank" rel="noopener">인스타에서 시안 보기</a>
+    <button type="button" id="uploadBtn" class="btn">스크린샷 올리기</button>
+  </div>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+</dialog>
+
+<dialog id="done" aria-labelledby="copyMsg">
+  <p id="copyMsg"></p>
+  <textarea id="out" readonly aria-label="주문서 내용"></textarea>
+  <div class="row">
+    <button type="button" id="recopy" class="btn sub">다시 복사</button>
+    <a id="openChat" class="btn" target="_blank" rel="noopener">카카오톡 채널 열기</a>
+  </div>
+  <div class="row"><button type="button" id="shareBtn" class="btn" hidden>시안 사진 + 주문서 함께 보내기</button></div>
+  <div class="row"><button type="button" id="close" class="btn sub">수정하기</button></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
